@@ -15,6 +15,7 @@
 #include "platform_darwin.h"
 
 extern void ddQuit(void); // in platform_darwin.go
+extern void ddUpdate(int manual); // in update_darwin.go
 
 // ---------------------------------------------------------------------------
 // Serial port
@@ -132,6 +133,8 @@ int ddClose(int fd) {
 // ---------------------------------------------------------------------------
 // Window and shell
 
+static NSString *const lastCheck = @"LastUpdateCheck";
+
 @interface DipDeskApp : NSObject <NSApplicationDelegate, WKNavigationDelegate>
 @property(strong) NSURL *url;
 @property(strong) NSWindow *window;
@@ -162,6 +165,12 @@ int ddClose(int fd) {
   [self.window makeKeyAndOrderFront:nil];
   [self.window makeFirstResponder:self.web];
   [NSApp activateIgnoringOtherApps:YES];
+  NSDate *last = [NSUserDefaults.standardUserDefaults objectForKey:lastCheck];
+  if (ddBuild() > 0 && (![last isKindOfClass:NSDate.class] || fabs(last.timeIntervalSinceNow) > 24 * 3600)) ddUpdate(0);
+}
+
+- (void)checkForUpdates:(id)s {
+  ddUpdate(1);
 }
 
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)a {
@@ -228,6 +237,7 @@ static NSMenu *submenu(NSMenu *bar, NSString *title) {
 static NSMenu *menuBar(void) {
   NSMenu *bar = [NSMenu new], *m = submenu(bar, @"DipDesk");
   item(m, @"About DipDesk", @selector(orderFrontStandardAboutPanel:), @"");
+  item(m, @"Check for Updates…", @selector(checkForUpdates:), @"");
   [m addItem:NSMenuItem.separatorItem];
   item(m, @"Hide DipDesk", @selector(hide:), @"h");
   item(m, @"Hide Others", @selector(hideOtherApplications:), @"h").keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagOption;
@@ -286,4 +296,53 @@ void ddAlert(const char *text) {
     a.informativeText = @(text) ?: @"";
     [a runModal];
   }
+}
+
+// ---------------------------------------------------------------------------
+// Updates
+
+int ddBuild(void) {
+  @autoreleasepool {
+    return [[NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleVersion"] intValue];
+  }
+}
+
+void ddUpdateChecked(void) {
+  @autoreleasepool {
+    [NSUserDefaults.standardUserDefaults setObject:NSDate.date forKey:lastCheck];
+  }
+}
+
+// onMain runs a block on the first thread and waits for it. dispatch_sync would
+// hold up the main queue for as long as a message is on screen.
+static void onMain(void (^b)(void)) {
+  [[NSBlockOperation blockOperationWithBlock:b] performSelectorOnMainThread:@selector(start) withObject:nil waitUntilDone:YES];
+}
+
+int ddAsk(const char *title, const char *text, const char *yes, const char *no) {
+  @autoreleasepool {
+    __block int r = 0;
+    onMain(^{
+      NSAlert *a = [NSAlert new];
+      a.messageText = @(title) ?: @"";
+      a.informativeText = @(text) ?: @"";
+      [a addButtonWithTitle:@(yes)];
+      if (*no) [a addButtonWithTitle:@(no)];
+      r = [a runModal] == NSAlertFirstButtonReturn;
+    });
+    return r;
+  }
+}
+
+void ddTitle(const char *title) {
+  @autoreleasepool {
+    NSString *t = @(title);
+    onMain(^{
+      ((DipDeskApp *)NSApp.delegate).window.title = t;
+    });
+  }
+}
+
+void ddTerminate(void) {
+  [NSApp performSelectorOnMainThread:@selector(terminate:) withObject:nil waitUntilDone:NO];
 }

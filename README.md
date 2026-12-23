@@ -90,6 +90,7 @@ Exports: Touchstone (.s1p, .s2p), CSV and a one-page picture, into `Documents\Di
 - **Mode shading:** when you choose a MODE in Antenna Check, the graph shades that part of the band, from the ARRL band plan (Region 2) or the IARU plans (Regions 1 and 3). It is a guide, not a statement of what your license allows.
 - **Reading a graph:** move the mouse over it to see the frequency and value at that point. *Graph readout* in Settings turns this on or off.
 - **To update on Windows,** close DipDesk and run the newer installer. **To remove it,** use *Installed apps* in Windows Settings; it asks before deleting your calibrations.
+- **To update on a Mac,** choose *Check for Updates…* in the DipDesk menu. DipDesk also looks once a day when you open it, and installs nothing until you say so. This is part of the unofficial Mac builds on the [smolz/DipDesk releases page](https://github.com/smolz/DipDesk/releases).
 - **Calibrations live on the computer**, in `%APPDATA%\DipDesk` on Windows, `~/.config/DipDesk` on Linux or `~/Library/Application Support/DipDesk` on a Mac. The NanoVNA's own calibrations are never changed. Until you calibrate here, DipDesk uses the NanoVNA's own and marks it *NanoVNA CAL*.
 - **Points** above the NanoVNA's own limit are measured as several sweeps joined together.
 - **.s2p files** hold S11 and S21. The NanoVNA cannot measure S12 and S22, so they are written as zero.
@@ -118,6 +119,10 @@ and for the RPM packages (needs `rpmbuild`):
 To make the Mac app, on a Mac with Apple's command line tools (`xcode-select --install`), run:
 
     sh installer/mac/build-app.sh
+
+To publish a Mac build that installed copies can update to, run:
+
+    sh installer/mac/release.sh
 
 The user guide is built from `docs/guide` with `python3 docs/guide/build.py`.
 
