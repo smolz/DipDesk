@@ -35,7 +35,7 @@ const bundleID = "io.github.myqrplife.dipdesk"
 
 var ( // the tests and test builds change these
 	updateURL = "https://github.com/smolz/DipDesk/releases/latest/download/mac-update.json"
-	updateKey = "" // public half, base64
+	updateKey = "5L6P+Kf0isXgs0AhP1C8i8yyWQNTaMKGzBR+56MZQ88=" // public half, base64
 )
 
 type update struct {
