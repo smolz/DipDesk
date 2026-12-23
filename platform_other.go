@@ -1,8 +1,8 @@
-//go:build !windows && !linux
+//go:build !windows && !linux && !darwin
 
 package main
 
-// Enough to develop and test away from Windows and Linux: demo mode and the interface.
+// Enough to develop and test away from Windows, Linux and macOS: demo mode and the interface.
 
 import (
 	"errors"
@@ -18,7 +18,7 @@ type PortInfo struct {
 
 func listPorts() []PortInfo { return []PortInfo{} }
 func openSerial(name string) (Port, error) {
-	return nil, errors.New("USB needs the Windows or Linux build")
+	return nil, errors.New("USB needs the Windows, Linux or macOS build")
 }
 func runWindow(string, string) (a, b bool) { return false, false }
 func claim(string, *App) (string, bool)    { return "", true }

@@ -1,8 +1,8 @@
 # DipDesk 0.4.0
 
-A Windows and Linux app for the NanoVNA, in the style of the DipStick firmware from DudeTested. It works with the stock NanoVNA-D firmware, so there is nothing to flash.
+A Windows, Linux and macOS app for the NanoVNA, in the style of the DipStick firmware from DudeTested. It works with the stock NanoVNA-D firmware, so there is nothing to flash.
 
-**Status: early version, tested on a real NanoVNA-H4** running stock NanoVNA-D firmware. Other NanoVNA models have not been tested. If a reading matters, check it against the NanoVNA's own screen. The Linux version has been tested on an AMD64 laptop running Linux Mint. It has not yet been confirmed on a Raspberry Pi.
+**Status: early version, tested on a real NanoVNA-H4** running stock NanoVNA-D firmware. Other NanoVNA models have not been tested. If a reading matters, check it against the NanoVNA's own screen. The Linux version has been tested on an AMD64 laptop running Linux Mint. It has not yet been confirmed on a Raspberry Pi. The macOS version has been tested on Apple silicon with a NanoVNA-H4 running DipStick DT-2.01. It has not yet been run on an Intel Mac.
 
 ![Antenna Check, with the SSB part of 20 m shaded (demo data)](docs/antenna-check.png)
 
@@ -57,6 +57,16 @@ The RPM packages hold the same program as the Debian ones. They have not yet bee
 
 The package isn't signed, so zypper asks whether to install it anyway. To remove it: `sudo dnf remove dipdesk` or `sudo zypper remove dipdesk`.
 
+## Run it on a Mac
+
+1. Unzip `DipDesk-x.y.z-macOS.zip` and drag `DipDesk` into Applications.
+2. The program is not signed by a registered Apple developer, so macOS blocks a downloaded copy the first time. Open it once, then go to *System Settings*, *Privacy & Security* and choose *Open Anyway*, if you are happy to. A copy you build yourself opens straight away.
+3. Close NanoVNA Saver, switch on the NanoVNA and plug it in. DipDesk finds it and connects. No driver is needed.
+
+Needs macOS 13 or later, on Apple silicon or Intel. Cmd and + enlarges the text, and Cmd and 0 puts it back. The first time you export a file, macOS asks whether DipDesk may use your Documents folder.
+
+To remove it, drag it from Applications to the Trash. Your calibrations stay in `~/Library/Application Support/DipDesk`.
+
 ## Screens
 
 | Screen | What it does |
@@ -80,7 +90,7 @@ Exports: Touchstone (.s1p, .s2p), CSV and a one-page picture, into `Documents\Di
 - **Mode shading:** when you choose a MODE in Antenna Check, the graph shades that part of the band, from the ARRL band plan (Region 2) or the IARU plans (Regions 1 and 3). It is a guide, not a statement of what your license allows.
 - **Reading a graph:** move the mouse over it to see the frequency and value at that point. *Graph readout* in Settings turns this on or off.
 - **To update on Windows,** close DipDesk and run the newer installer. **To remove it,** use *Installed apps* in Windows Settings; it asks before deleting your calibrations.
-- **Calibrations live on the computer**, in `%APPDATA%\DipDesk` on Windows or `~/.config/DipDesk` on Linux. The NanoVNA's own calibrations are never changed. Until you calibrate here, DipDesk uses the NanoVNA's own and marks it *NanoVNA CAL*.
+- **Calibrations live on the computer**, in `%APPDATA%\DipDesk` on Windows, `~/.config/DipDesk` on Linux or `~/Library/Application Support/DipDesk` on a Mac. The NanoVNA's own calibrations are never changed. Until you calibrate here, DipDesk uses the NanoVNA's own and marks it *NanoVNA CAL*.
 - **Points** above the NanoVNA's own limit are measured as several sweeps joined together.
 - **.s2p files** hold S11 and S21. The NanoVNA cannot measure S12 and S22, so they are written as zero.
 - **Amplifiers:** never connect an amplifier's output to the NanoVNA without a suitable attenuator.
@@ -104,6 +114,10 @@ To make the Debian packages, on Linux, run:
 and for the RPM packages (needs `rpmbuild`):
 
     sh installer/linux/build-rpm.sh
+
+To make the Mac app, on a Mac with Apple's command line tools (`xcode-select --install`), run:
+
+    sh installer/mac/build-app.sh
 
 The user guide is built from `docs/guide` with `python3 docs/guide/build.py`.
 
